@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Smart Study Planner</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#ec4899">
+
+    <style>
+         :root {
+            --pink-main: #ec4899;
+            --pink-soft: #fce7f3;
+            --bg: #fff1f7;
+            --text: #4a044e;
+        }
+        
+        * {
+            box-sizing: border-box
+        }
+        
+        body {
+            margin: 0;
+            font-family: "Segoe UI", sans-serif;
+            background: var(--bg);
+            color: var(--text);
+        }
+        /* HEADER */
+        
+        header {
+            background: linear-gradient(135deg, #ec4899, #f472b6);
+            color: #fff;
+            padding: 30px 20px;
+            text-align: center;
+            border-radius: 0 0 30px 30px;
+        }
+        
+        .profile img {
+            width: 110px;
+            height: 110px;
+            border-radius: 50%;
+            border: 4px solid #fff;
+            object-fit: cover;
+        }
+        
+        .profile input {
+            display: none
+        }
+        
+        .profile label {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 6px 14px;
+            background: #fff;
+            color: #ec4899;
+            border-radius: 20px;
+            font-size: .85rem;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        .clock {
+            font-size: 1.2rem;
+            margin-top: 10px
+        }
+        /* LAYOUT */
+        
+        .container {
+            max-width: 900px;
+            margin: auto;
+            padding: 25px;
+        }
+        /* CARD */
+        
+        .card {
+            background: #fff;
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 15px 30px rgba(236, 72, 153, .15);
+        }
+        
+        .card h2 {
+            margin-top: 0;
+            color: #ec4899
+        }
+        /* FORM */
+        
+        input,
+        select,
+        button {
+            width: 100%;
+            padding: 12px;
+            border-radius: 12px;
+            border: 1px solid #fbcfe8;
+            margin: 6px 0;
+            font-size: 1rem;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #ec4899, #f472b6);
+            color: #fff;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        /* TABLE */
+        
+        table {
+            width: 100%;
+            border-collapse: collapse
+        }
+        
+        th,
+        td {
+            padding: 12px;
+            text-align: center
+        }
+        
+        th {
+            background: var(--pink-soft);
+            color: #ec4899
+        }
+        
+        tr:nth-child(even) {
+            background: #fff5fa
+        }
+        /* BADGE */
+        
+        .badge {
+            padding: 6px 14px;
+            border-radius: 999px;
+            color: #fff;
+            font-size: .8rem;
+        }
+        
+        .study {
+            background: #ec4899
+        }
+        
+        .meal {
+            background: #fb7185
+        }
+        
+        .rest {
+            background: #f59e0b
+        }
+        /* STATISTIC */
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+        }
+        
+        .stat-box {
+            background: #fff5fa;
+            border-radius: 16px;
+            padding: 15px;
+            text-align: center;
+        }
+        
+        .stat-box h3 {
+            margin: 5px 0;
+            color: #ec4899;
+        }
+        
+        .progress {
+            background: #fde2f3;
+            border-radius: 20px;
+            overflow: hidden;
+            height: 14px;
+            margin-top: 10px;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(135deg, #ec4899, #f472b6);
+            width: 0%;
+        }
+        
+        .footer {
+            text-align: center;
+            font-size: .85rem;
+            opacity: .7;
+            margin-bottom: 20px;
+        }
+    </style>
+    <style>
+        .calendar-toggle {
+            position: fixed;
+            right: 0;
+            top: 40%;
+            background: #ec4899;
+            color: white;
+            padding: 12px 16px;
+            border-radius: 14px 0 0 14px;
+            cursor: pointer;
+            z-index: 1001;
+            font-weight: bold;
+        }
+        
+        .calendar-wrapper {
+            position: fixed;
+            top: 120px;
+            right: -340px;
+            /* 🔹 disembunyikan */
+            width: 300px;
+            background: white;
+            border-radius: 22px;
+            box-shadow: 0 15px 35px rgba(236, 72, 153, 0.25);
+            padding: 20px;
+            z-index: 1000;
+            transition: 0.35s ease;
+        }
+        
+        .calendar-wrapper.active {
+            right: 20px;
+            /* 🔹 muncul */
+        }
+        
+        .calendar-header {
+            text-align: center;
+            font-weight: bold;
+            color: #ec4899;
+            margin-bottom: 10px;
+        }
+        
+        .calendar {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 6px;
+            text-align: center;
+        }
+        
+        .calendar div {
+            padding: 8px 0;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 0.85rem;
+        }
+        
+        .day-name {
+            font-weight: bold;
+            cursor: default;
+            color: #9d174d;
+        }
+        
+        .day {
+            background: #fff1f7;
+        }
+        
+        .day:hover {
+            background: #fbcfe8;
+        }
+        
+        .mark-study {
+            background: #ec4899;
+            color: white;
+        }
+        
+        .mark-exam {
+            background: #ef4444;
+            color: white;
+        }
+        
+        .mark-holiday {
+            background: #22c55e;
+            color: white;
+        }
+        
+        .note {
+            font-size: 0.7rem;
+            display: block;
+            opacity: 0.9;
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <header>
+        <div class="profile">
+            <img id="profilePic" src="https://via.placeholder.com/150">
+            <br>
+            <label for="upload">Ganti Foto</label>
+            <input type="file" id="upload" accept="image/*">
+        </div>
+        <h1>💗 Smart Study Planner</h1>
+        <div class="clock" id="clock">00:00:00</div>
+    </header>
+
+
+    <!-- TOGGLE BUTTON -->
+    <div class="calendar-toggle" onclick="toggleCalendar()">📅</div>
+
+    <div class="calendar-wrapper" id="calendarWrapper">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+            <button style="width: 40px; padding: 8px; margin: 0;" onclick="prevMonth()">◀</button>
+            <div class="calendar-header" id="calTitle" style="flex: 1; text-align: center; margin: 0;"></div>
+            <button style="width: 40px; padding: 8px; margin: 0;" onclick="nextMonth()">▶</button>
+        </div>
+        <div class="calendar" id="calendarGrid"></div>
+    </div>
+
+
+    <div class="container">
+
+
+        <!-- FORM -->
+        <div class="card">
+            <h2>➕ Tambah Jadwal</h2>
+            <input type="time" id="time">
+            <input type="text" id="activity" placeholder="Nama kegiatan">
+            <select id="type">
+      <option value="study">Belajar</option>
+      <option value="meal">Makan</option>
+      <option value="rest">Istirahat</option>
+    </select>
+            <button onclick="addSchedule()"> Simpan Jadwal</button>
+            <button onclick="enableAlarm()"> Aktifkan Alarm</button>
+        </div>
+
+        <!-- STATISTIC -->
+        <div class="card">
+            <h2>📊 Statistik Belajar</h2>
+            <div class="stats">
+                <div class="stat-box">
+                    <p>Total Jadwal</p>
+                    <h3 id="totalAll">0</h3>
+                </div>
+                <div class="stat-box">
+                    <p>Belajar</p>
+                    <h3 id="totalStudy">0</h3>
+                </div>
+                <div class="stat-box">
+                    <p>Makan</p>
+                    <h3 id="totalMeal">0</h3>
+                </div>
+                <div class="stat-box">
+                    <p>Istirahat</p>
+                    <h3 id="totalRest">0</h3>
+                </div>
+            </div>
+
+            <p style="margin-top:15px;font-weight:bold">
+                Fokus Belajar: <span id="focusPercent">0%</span>
+            </p>
+            <div class="progress">
+                <div class="progress-bar" id="focusBar"></div>
+            </div>
+        </div>
+
+        <!-- TABLE -->
+        <div class="card">
+            <h2>⏰ Jadwal Harian</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Jam</th>
+                        <th>Kegiatan</th>
+                        <th>Jenis</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody id="list"></tbody>
+            </table>
+        </div>
+
+    </div>
+
+    <div class="footer">
+        © 2026 Smart Study Planner • by Ferdiansyah 🌸
+    </div>
+
+    <audio id="alarm" preload="auto">
+  <source src="digital-alarm-02-151919.mp3">
+</audio>
+
+    <script>
+        // CLOCK
+        setInterval(() => {
+            clock.innerText = new Date().toLocaleTimeString("id-ID");
+        }, 1000);
+
+        // PROFILE
+        if (localStorage.profilePic) profilePic.src = localStorage.profilePic;
+        upload.onchange = () => {
+            const r = new FileReader();
+            r.onload = () => {
+                profilePic.src = r.result;
+                localStorage.profilePic = r.result;
+            }
+            r.readAsDataURL(upload.files[0]);
+        };
+
+        // DATA
+        let schedules = JSON.parse(localStorage.schedules || "[]");
+
+        function save() {
+            localStorage.schedules = JSON.stringify(schedules);
+            render();
+            updateStats();
+        }
+
+        function addSchedule() {
+            if (!time.value || !activity.value) return alert("Lengkapi data!");
+            schedules.push({
+                time: time.value,
+                activity: activity.value,
+                type: type.value,
+                triggered: false
+            });
+            time.value = "";
+            activity.value = "";
+            save();
+        }
+
+        function removeSchedule(i) {
+            schedules.splice(i, 1);
+            save();
+        }
+
+        function render() {
+            list.innerHTML = "";
+            schedules.sort((a, b) => a.time.localeCompare(b.time));
+            schedules.forEach((s, i) => {
+                list.innerHTML += `
+      <tr>
+        <td>${s.time}</td>
+        <td>${s.activity}</td>
+        <td><span class="badge ${s.type}">${s.type}</span></td>
+        <td><button onclick="removeSchedule(${i})">Hapus</button></td>
+      </tr>`;
+            });
+        }
+
+        // STATISTICS
+        function updateStats() {
+            const total = schedules.length;
+            const study = schedules.filter(s => s.type === "study").length;
+            const meal = schedules.filter(s => s.type === "meal").length;
+            const rest = schedules.filter(s => s.type === "rest").length;
+
+            totalAll.innerText = total;
+            totalStudy.innerText = study;
+            totalMeal.innerText = meal;
+            totalRest.innerText = rest;
+
+            const percent = total ? Math.round((study / total) * 100) : 0;
+            focusPercent.innerText = percent + "%";
+            focusBar.style.width = percent + "%";
+        }
+
+        // ALARM iOS SAFE
+        let alarmEnabled = false;
+        enableAlarm = () => {
+            alarm.play().then(() => {
+                alarm.pause();
+                alarm.currentTime = 0;
+                alarmEnabled = true;
+                alert("✅ Alarm aktif");
+            });
+        };
+
+        setInterval(() => {
+            if (!alarmEnabled) return;
+            const now = new Date().toTimeString().slice(0, 5);
+            schedules.forEach(s => {
+                if (s.time === now && !s.triggered) {
+                    alarm.play();
+                    alert("⏰ " + s.activity);
+                    s.triggered = true;
+                    save();
+                }
+            });
+        }, 60000);
+
+        render();
+        updateStats();
+    </script>
+
+    <script>
+        /* ===== TOGGLE SLIDE ===== */
+        function toggleCalendar() {
+            calendarWrapper.classList.toggle("active");
+        }
+
+        /* ===== DATA STORAGE ===== */
+        const calendarData = JSON.parse(localStorage.getItem("calendarData")) || {};
+        const schedulesData = JSON.parse(localStorage.getItem("schedules")) || [];
+
+        /* ===== DATE INFO ===== */
+        const today = new Date();
+        let year = today.getFullYear();
+        let month = today.getMonth();
+
+        const monthNames = [
+            "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+            "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+        ];
+
+        const calendarGrid = document.getElementById("calendarGrid");
+
+        /* ===== RENDER CALENDAR ===== */
+        function renderCalendar() {
+            // Clear previous calendar
+            calendarGrid.innerHTML = "";
+
+            // Update title
+            document.getElementById("calTitle").innerText = monthNames[month] + " " + year;
+
+            /* ===== HEADER DAYS ===== */
+            ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"].forEach(d => {
+                const el = document.createElement("div");
+                el.innerText = d;
+                el.className = "day-name";
+                calendarGrid.appendChild(el);
+            });
+
+            /* ===== CALENDAR BUILD ===== */
+            const firstDay = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+            for (let i = 0; i < firstDay; i++) {
+                calendarGrid.appendChild(document.createElement("div"));
+            }
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dateKey = `${year}-${month}-${day}`;
+                const cell = document.createElement("div");
+                cell.className = "day";
+                cell.innerText = day;
+
+                if (calendarData[dateKey]) {
+                    cell.classList.add(calendarData[dateKey].type);
+                    const noteIcon = document.createElement("span");
+                    noteIcon.className = "note";
+                    noteIcon.innerText = "📝";
+                    cell.appendChild(noteIcon);
+                }
+
+                /* ===== CLICK EVENT ===== */
+                cell.onclick = () => {
+                    // 🔹 JIKA SUDAH ADA DATA → TAMPILKAN MENU EDIT/HAPUS
+                    if (calendarData[dateKey]) {
+                        const action = prompt(
+                            `📅 ${day} ${monthNames[month]} ${year}
+
+Jenis: ${calendarData[dateKey].type.replace("mark-","")}
+Catatan: ${calendarData[dateKey].note || "-"}
+
+Pilih:
+1 = Lihat
+2 = Edit
+3 = Hapus
+Kosong = batal`
+                        );
+
+                        if (!action) return;
+
+                        if (action === "1") {
+                            alert(
+                                `📅 ${day} ${monthNames[month]} ${year}
+
+Jenis: ${calendarData[dateKey].type.replace("mark-","")}
+Catatan:
+${calendarData[dateKey].note || "-"}`
+                            );
+                        } else if (action === "2") {
+                            // EDIT
+                            const choice = prompt(
+                                `Edit jenis:
+1 = Belajar
+2 = Ujian
+3 = Libur
+Kosong = batal`
+                            );
+
+                            if (!choice) return;
+
+                            let type = "mark-study";
+                            if (choice === "2") type = "mark-exam";
+                            if (choice === "3") type = "mark-holiday";
+
+                            const note = prompt("Catatan (opsional):", calendarData[dateKey].note);
+
+                            calendarData[dateKey] = {
+                                type,
+                                note
+                            };
+                            saveCalendar();
+                            renderCalendar();
+                            alert("✅ Data berhasil diperbarui");
+                        } else if (action === "3") {
+                            // DELETE
+                            if (confirm("Hapus data ini?")) {
+                                delete calendarData[dateKey];
+                                saveCalendar();
+                                renderCalendar();
+                                alert("✅ Data berhasil dihapus");
+                            }
+                        }
+                        return;
+                    }
+
+                    // 🔹 INPUT BARU (CREATE)
+                    const choice = prompt(
+                        `Pilih jenis:
+1 = Belajar
+2 = Ujian
+3 = Libur
+Kosong = batal`
+                    );
+
+                    if (!choice) return;
+
+                    let type = "mark-study";
+                    if (choice === "2") type = "mark-exam";
+                    if (choice === "3") type = "mark-holiday";
+
+                    const note = prompt("Catatan (opsional):");
+
+                    calendarData[dateKey] = {
+                        type,
+                        note
+                    };
+                    saveCalendar();
+                    renderCalendar();
+                    alert("✅ Data berhasil ditambahkan");
+                };
+
+                calendarGrid.appendChild(cell);
+            }
+        }
+
+        /* ===== MONTH NAVIGATION ===== */
+        function prevMonth() {
+            month--;
+            if (month < 0) {
+                month = 11;
+                year--;
+            }
+            renderCalendar();
+        }
+
+        function nextMonth() {
+            month++;
+            if (month > 11) {
+                month = 0;
+                year++;
+            }
+            renderCalendar();
+        }
+
+        /* ===== SYNC JADWAL → KALENDER ===== */
+        if (schedulesData.some(s => s.type === "study")) {
+            const todayKey = `${today.getFullYear()}-${today.getMonth()}-${today.getDate()}`;
+            if (!calendarData[todayKey]) {
+                calendarData[todayKey] = {
+                    type: "mark-study",
+                    note: "Ada jadwal belajar"
+                };
+                saveCalendar();
+            }
+        }
+
+        /* ===== SAVE ===== */
+        function saveCalendar() {
+            localStorage.setItem("calendarData", JSON.stringify(calendarData));
+        }
+
+        // Initial render
+        renderCalendar();
+    </script>
+
+    <script>
+        /* ===== SAFE OVERRIDE NEXT / PREV BULAN ===== */
+        /* TANPA MENGUBAH KODE ASLI */
+
+        (function() {
+            if (typeof changeMonth === "function") {
+                const originalChangeMonth = changeMonth;
+
+                window.changeMonth = function(step) {
+                    originalChangeMonth(step);
+
+                    // paksa render ulang (Safari safe)
+                    if (typeof renderCalendar === "function") {
+                        renderCalendar();
+                    }
+                };
+            }
+        })();
+    </script>
+
+
+</body>
+
+</html>
+</body>
+
+</html>
